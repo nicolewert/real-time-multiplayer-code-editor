@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 export default defineSchema({
-    tasks: defineTable({
+  tasks: defineTable({
     text: v.string(),
     isCompleted: v.boolean(),
     createdAt: v.number(),
@@ -15,7 +15,7 @@ export default defineSchema({
     createdAt: v.number(),
   }).index('by_email', ['email']),
 
-   notes: defineTable({
+  notes: defineTable({
     title: v.string(),
     content: v.string(),
     userId: v.id('users'),
