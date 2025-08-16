@@ -1,6 +1,19 @@
 import { v } from 'convex/values'
 import { query, mutation } from './_generated/server'
 
+export const getAllDocuments = query({
+  args: {},
+  handler: async (ctx) => {
+    const documents = await ctx.db
+      .query('documents')
+      .withIndex('by_updated_at')
+      .order('desc')
+      .collect()
+    
+    return documents
+  },
+})
+
 export const getDocument = query({
   args: { documentId: v.id('documents') },
   handler: async (ctx, args) => {
@@ -172,6 +185,38 @@ export const leaveDocument = mutation({
       await ctx.db.delete(collaborator._id)
     }
     
+    return { success: true }
+  },
+})
+
+export const deleteDocument = mutation({
+  args: {
+    documentId: v.id('documents'),
+  },
+  handler: async (ctx, args) => {
+    // Delete associated collaborators
+    const collaborators = await ctx.db
+      .query('collaborators')
+      .withIndex('by_document', (q) => q.eq('documentId', args.documentId))
+      .collect()
+
+    for (const collaborator of collaborators) {
+      await ctx.db.delete(collaborator._id)
+    }
+
+    // Delete document operations
+    const operations = await ctx.db
+      .query('operations')
+      .withIndex('by_document', (q) => q.eq('documentId', args.documentId))
+      .collect()
+
+    for (const operation of operations) {
+      await ctx.db.delete(operation._id)
+    }
+
+    // Delete the document itself
+    await ctx.db.delete(args.documentId)
+
     return { success: true }
   },
 })
